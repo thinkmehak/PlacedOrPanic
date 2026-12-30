@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/theme-skeuomorphism.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/coming-soon.css">
+  <link rel="stylesheet" href="css/ai-quiz.css">
   <link rel="stylesheet" href="css/theme-dark.css">
 </head>
 <body>
@@ -83,6 +84,22 @@
       <div id="topics-grid-container" class="topics-grid">
         <!-- Rendered by app.js -->
       </div>
+
+      <!-- Saved AI-Generated Quizzes (Hidden until user generates one) -->
+      <section id="ai-saved-section" class="ai-saved-section clay-inset-well" style="display: none;">
+        <div class="ai-saved-header">
+          <div>
+            <h3>💾 Your Cached AI Quizzes</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
+              Stored locally in your browser — retake anytime with 0 Gemini quota used.
+            </p>
+          </div>
+          <button type="button" id="btn-ai-clear-cache" class="clay-pill" style="cursor: pointer; font-weight: 700;">
+            Clear Saved
+          </button>
+        </div>
+        <div id="ai-saved-grid" class="ai-saved-grid"></div>
+      </section>
 
 
 
@@ -449,12 +466,68 @@
   </div>
 
 
+  <!-- AI Fresh Quiz Generator Modal (Gemini 2.5 Flash-Lite) -->
+  <div id="ai-quiz-modal" class="teaser-modal-overlay">
+    <div class="teaser-modal-box clay-card ai-modal-box">
+      <div class="ai-modal-header">
+        <h3>✨ AI Fresh Quiz Generator</h3>
+        <button id="btn-close-ai-modal" type="button" class="clay-pill" style="cursor: pointer; background: transparent; font-size: 1rem; padding: 0.2rem 0.6rem;">✕</button>
+      </div>
+      <p class="ai-modal-subtitle">
+        Generates a complete placement MCQ set in <strong>1 API call</strong> via Gemini Flash-Lite and saves it locally for instant retakes.
+      </p>
+
+      <div class="ai-quota-strip clay-inset-well">
+        <span>⚡ Model: <strong>gemini-2.5-flash-lite</strong></span>
+        <span id="ai-quota-label">Free-Tier Guard: 15 / 15 left today</span>
+      </div>
+
+      <div>
+        <label class="ai-field-label">Pick a Placement Topic</label>
+        <div id="ai-preset-chips" class="ai-chips-grid"></div>
+      </div>
+
+      <div>
+        <label for="ai-custom-topic" class="ai-field-label">Or Enter a Custom Topic (Optional)</label>
+        <input type="text" id="ai-custom-topic" class="candidate-input" placeholder="e.g. React Hooks, Operating Systems, TCS NQT" maxlength="60" style="width: 100%;" />
+      </div>
+
+      <div class="ai-controls-row">
+        <div>
+          <label class="ai-field-label">Difficulty</label>
+          <div class="ai-segmented clay-inset-well">
+            <button type="button" class="ai-seg-btn" data-ai-difficulty="easy">Easy</button>
+            <button type="button" class="ai-seg-btn active" data-ai-difficulty="medium">Medium</button>
+            <button type="button" class="ai-seg-btn" data-ai-difficulty="hard">Hard</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="ai-field-label">Question Count</label>
+          <div class="ai-segmented two-col clay-inset-well">
+            <button type="button" class="ai-seg-btn active" data-ai-count="5">5 MCQs</button>
+            <button type="button" class="ai-seg-btn" data-ai-count="10">10 MCQs</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ai-cache-notice" class="ai-cache-notice"></div>
+      <div id="ai-status-box" class="ai-status-box"></div>
+
+      <div class="ai-modal-actions">
+        <button id="btn-cancel-ai-modal" type="button" class="clay-btn" style="flex: 0.9;">Cancel</button>
+        <button id="btn-ai-generate" type="button" class="clay-btn ai-generator-btn" style="flex: 1.4;">✨ Generate 5 Questions</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Scripts -->
   <script src="js/questions.js"></script>
   <script src="js/soundEngine.js"></script>
   <script src="js/pdfGenerator.js"></script>
   <script src="js/quizEngine.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/aiQuiz.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
