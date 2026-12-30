@@ -1,14 +1,14 @@
 /**
  * PlacedOrPanic - Vercel Serverless Function: /api/gemini
  * Keeps your Gemini API key safely on the server (never exposed to the browser).
- * Uses gemini-2.5-flash-lite with strict JSON Structured Outputs for free-tier efficiency.
+ * Uses gemini-3.5-flash-lite (or GEMINI_MODEL env var) with strict JSON Structured Outputs.
  *
  * Environment variable expected (in .env locally or Vercel Project Settings):
  *   GEMINI_API_KEY   (preferred)
  *   TEST_GEMINI_KEY  (supported fallback matching your current .env)
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash-lite';
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 const ALLOWED_DIFFICULTIES = new Set(['easy', 'medium', 'hard']);
@@ -207,7 +207,6 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.7,
           maxOutputTokens: count === 10 ? 3200 : 1800,
           responseMimeType: 'application/json',
           responseSchema: buildResponseSchema()

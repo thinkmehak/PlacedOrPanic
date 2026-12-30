@@ -1,6 +1,6 @@
 /**
  * PlacedOrPanic - AI Fresh Quiz Generator Manager
- * Calls our secure Vercel endpoint (/api/gemini) powered by gemini-2.5-flash-lite.
+ * Calls our secure Vercel endpoint (/api/gemini) powered by gemini-3.5-flash-lite.
  * Features:
  *   - Preset placement topics + optional custom topic input
  *   - Smart localStorage caching (0 API calls when reusing a saved quiz)
