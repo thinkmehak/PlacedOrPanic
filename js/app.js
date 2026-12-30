@@ -221,6 +221,11 @@ function renderTopicCards() {
 
     DOM.topicCardsContainer.appendChild(card);
   });
+
+  if (typeof AIQuizManager !== 'undefined') {
+    DOM.topicCardsContainer.appendChild(AIQuizManager.createGeneratorCard());
+    AIQuizManager.renderSavedQuizzes();
+  }
 }
 
 let pendingTopicLaunchId = null;
@@ -329,11 +334,17 @@ function renderCurrentQuestion() {
     const isSelected = selectedOptionIndex === idx;
     const optionDiv = document.createElement('div');
     optionDiv.className = `option-item ${isSelected ? 'selected' : ''}`;
-    
-    optionDiv.innerHTML = `
-      <div class="option-marker">${optionLetters[idx]}</div>
-      <div class="option-label">${optText}</div>
-    `;
+
+    const marker = document.createElement('div');
+    marker.className = 'option-marker';
+    marker.textContent = optionLetters[idx];
+
+    const label = document.createElement('div');
+    label.className = 'option-label';
+    label.textContent = optText;
+
+    optionDiv.appendChild(marker);
+    optionDiv.appendChild(label);
 
     optionDiv.addEventListener('click', () => {
       soundEngine.playClick();
@@ -421,24 +432,28 @@ function submitAndEvaluateQuiz() {
     const statusClass = !item.isAnswered ? 'unanswered' : (item.isCorrect ? 'correct' : 'incorrect');
     reviewCard.className = `review-item ${statusClass}`;
 
+    const escapeHtml = (str) => (typeof AIQuizManager !== 'undefined'
+      ? AIQuizManager.escapeText(str)
+      : String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+
     const optionLetters = ['A', 'B', 'C', 'D'];
     const userChoiceText = item.userAnswer !== null ? `${optionLetters[item.userAnswer]}: ${item.options[item.userAnswer]}` : 'Not Attempted';
     const correctChoiceText = `${optionLetters[item.correctAnswer]}: ${item.options[item.correctAnswer]}`;
 
     reviewCard.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-        <strong style="font-size: 1rem;">Q${item.index}. ${item.question}</strong>
+        <strong style="font-size: 1rem;">Q${item.index}. ${escapeHtml(item.question)}</strong>
         <span class="clay-pill" style="font-size: 0.75rem;">
           ${item.isCorrect ? '✅ Correct (+4)' : (item.isAnswered ? '❌ Incorrect (-1)' : '⚪ Unattempted (0)')}
         </span>
       </div>
-      ${item.codeSnippet ? `<pre class="code-snippet" style="margin: 0.5rem 0;"><code>${item.codeSnippet}</code></pre>` : ''}
+      ${item.codeSnippet ? `<pre class="code-snippet" style="margin: 0.5rem 0;"><code>${escapeHtml(item.codeSnippet)}</code></pre>` : ''}
       <div style="font-size: 0.88rem; margin: 0.6rem 0; display: flex; flex-direction: column; gap: 0.25rem;">
-        <div><strong>Your Answer:</strong> <span style="color: ${item.isCorrect ? 'var(--status-placed)' : 'var(--status-panic)'}; font-weight: 700;">${userChoiceText}</span></div>
-        <div><strong>Correct Answer:</strong> <span style="color: var(--status-placed); font-weight: 700;">${correctChoiceText}</span></div>
+        <div><strong>Your Answer:</strong> <span style="color: ${item.isCorrect ? 'var(--status-placed)' : 'var(--status-panic)'}; font-weight: 700;">${escapeHtml(userChoiceText)}</span></div>
+        <div><strong>Correct Answer:</strong> <span style="color: var(--status-placed); font-weight: 700;">${escapeHtml(correctChoiceText)}</span></div>
       </div>
       <div class="review-explanation-note">
-        💡 <strong>Placement Note:</strong> ${item.explanation}
+        💡 <strong>Placement Note:</strong> ${escapeHtml(item.explanation)}
       </div>
     `;
 
@@ -706,6 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   loadCandidateProfile();
   updateAnalyticsDashboard();
+  if (typeof AIQuizManager !== 'undefined') AIQuizManager.init();
   renderTopicCards();
   initEventListeners();
   showScreen('topic');
